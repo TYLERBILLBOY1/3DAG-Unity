@@ -1,4 +1,6 @@
 ﻿<Solution>
+  <Project Path="OptiWater.Editor.csproj" />
+  <Project Path="OptiWater.csproj" />
   <Project Path="Unity.StarterAssets.Editor.csproj" />
   <Project Path="Unity.StarterAssets.csproj" />
   <Project Path="Assembly-CSharp.csproj" />
