@@ -7,6 +7,7 @@ public class Exp : MonoBehaviour
     
     private int rotationCount = 0;
     private Quaternion targetRotation;
+    private bool isHolding = false;
 
     void Start()
     {
@@ -18,17 +19,20 @@ public class Exp : MonoBehaviour
     {
         // Check for your input using the New Input System syntax
         // This replaces Input.GetKeyDown(KeyCode.Space)
-        if (Keyboard.current.eKey.wasPressedThisFrame)
+        if(isHolding == true)
         {
-            RotateBlockRight();
-        }
-        if (Keyboard.current.qKey.wasPressedThisFrame)
-        {
-            RotateBlockLeft();
-        }
+            if (Keyboard.current.eKey.wasPressedThisFrame)
+            {
+                RotateBlockRight();
+            }
+            if (Keyboard.current.qKey.wasPressedThisFrame)
+            {
+                RotateBlockLeft();
+            }
 
-        // Smoothly rotate from our current rotation to the target rotation over time
-        transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, rotationSpeed * Time.deltaTime);
+            // Smoothly rotate from our current rotation to the target rotation over time
+            transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, rotationSpeed * Time.deltaTime);
+        }
     }
 
     public void RotateBlockLeft()
