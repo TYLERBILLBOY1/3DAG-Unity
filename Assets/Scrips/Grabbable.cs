@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -12,24 +11,19 @@ public class Grabbable : MonoBehaviour
 
     private int rotationCount = 0;
     private Quaternion targetRotation;
-    private Quaternion startingRotation;
+    private Transform holdPoint;
     private bool isHolding = false;
+    private BlockSlot currentSlot;
 
     private void Awake()
     {
         rb = GetComponent<Rigidbody>();
         colliders = GetComponentsInChildren<Collider>();
-
-        startingRotation = transform.rotation;
-        targetRotation = startingRotation;
     }
 
     private void Update()
     {
-        if (!isHolding)
-            return;
-
-        if (Keyboard.current == null)
+        if (!isHolding || Keyboard.current == null)
             return;
 
         if (Keyboard.current.eKey.wasPressedThisFrame)
@@ -41,66 +35,81 @@ public class Grabbable : MonoBehaviour
         {
             RotateBlockLeft();
         }
-
-        transform.rotation = Quaternion.Slerp(
-            transform.rotation,
-            targetRotation,
-            rotationSpeed * Time.deltaTime
-        );
     }
 
-    public void PickUp()
+    private void FixedUpdate()
     {
-        isHolding = true;
+        if (!isHolding)
+            return;
 
-        rb.isKinematic = true;
-
-        foreach (Collider col in colliders)
+        if (holdPoint != null)
         {
-            col.enabled = false;
+            targetRotation = holdPoint.rotation * Quaternion.Euler(0f, 0f, rotationCount * 90f);
         }
 
-        startingRotation = transform.rotation;
+        rb.MoveRotation(Quaternion.Slerp(
+            rb.rotation,
+            targetRotation,
+            rotationSpeed * Time.fixedDeltaTime
+        ));
+    }
+
+    public void PickUp(Transform targetHoldPoint)
+    {
+        if (currentSlot != null)
+        {
+            currentSlot.isOccupied = false;
+            currentSlot = null;
+        }
+
+        holdPoint = targetHoldPoint;
+        isHolding = true;
+
+        rb.isKinematic = false;
+        rb.useGravity = false;
+        rb.linearDamping = 0f;
+        rb.freezeRotation = true;
+
         rotationCount = 0;
-        targetRotation = startingRotation;
+        targetRotation = holdPoint.rotation;
     }
 
     public void Drop()
     {
+        holdPoint = null;
         isHolding = false;
 
         rb.isKinematic = false;
+        rb.useGravity = true;
+        rb.linearDamping = 0f;
+        rb.freezeRotation = false;
+    }
 
-        foreach (Collider col in colliders)
-        {
-            col.enabled = true;
-        }
+    public void SnapToSlot(BlockSlot targetSlot)
+    {
+        holdPoint = null;
+        isHolding = false;
+
+        currentSlot = targetSlot;
+        currentSlot.isOccupied = true;
+
+        rb.isKinematic = true;
+        rb.useGravity = false;
+        rb.linearDamping = 0f;
+        rb.freezeRotation = false;
+
+        transform.position = targetSlot.transform.position;
+        transform.rotation = targetSlot.transform.rotation;
     }
 
     public void RotateBlockLeft()
     {
-        rotationCount++;
-
-        if (rotationCount >= 4)
-        {
-            rotationCount = 0;
-        }
-
-        targetRotation = startingRotation *
-            Quaternion.Euler(0f, 0f, rotationCount * 90f);
+        rotationCount = (rotationCount + 1) % 4;
     }
 
     public void RotateBlockRight()
     {
-        rotationCount--;
-
-        if (rotationCount < 0)
-        {
-            rotationCount = 3;
-        }
-
-        targetRotation = startingRotation *
-            Quaternion.Euler(0f, 0f, rotationCount * 90f);
+        rotationCount = (rotationCount + 3) % 4;
     }
 
     public bool CanDrop()
@@ -110,7 +119,9 @@ public class Grabbable : MonoBehaviour
             Collider[] hits = Physics.OverlapBox(
                 col.bounds.center,
                 col.bounds.extents,
-                col.transform.rotation
+                col.transform.rotation,
+                ~0,
+                QueryTriggerInteraction.Ignore
             );
 
             foreach (Collider hit in hits)

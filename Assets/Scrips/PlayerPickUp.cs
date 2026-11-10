@@ -4,12 +4,29 @@ public class PlayerPickUp : MonoBehaviour
 {
     public float rayDistance = 10f;
     public LayerMask hitLayers;
-
     public Transform handPosition;
+    public PlayerRaycast playerRaycast;
 
     private Grabbable heldObject;
+    public bool isHoldingObject => heldObject != null;
 
-    void Update()
+    private void Awake()
+    {
+        if (playerRaycast == null)
+        {
+            playerRaycast = GetComponent<PlayerRaycast>();
+        }
+        if (playerRaycast == null)
+        {
+            playerRaycast = GetComponentInChildren<PlayerRaycast>();
+        }
+        if (playerRaycast == null)
+        {
+            playerRaycast = GetComponentInParent<PlayerRaycast>();
+        }
+    }
+
+    private void Update()
     {
         if (Input.GetKeyDown(KeyCode.F))
         {
@@ -24,42 +41,51 @@ public class PlayerPickUp : MonoBehaviour
         }
     }
 
-    void TryPickUp()
+    private void FixedUpdate()
+    {
+        if (heldObject != null)
+        {
+            Vector3 directionToHand = handPosition.position - heldObject.transform.position;
+            Vector3 targetVelocity = directionToHand * 15f;
+
+            heldObject.rb.linearVelocity = Vector3.ClampMagnitude(targetVelocity, 15f);
+        }
+    }
+
+    private void TryPickUp()
     {
         RaycastHit hit;
 
-        if (Physics.Raycast(transform.position, transform.forward, out hit, rayDistance, hitLayers))
+        if (Physics.Raycast(transform.position, transform.forward, out hit, rayDistance, hitLayers, QueryTriggerInteraction.Ignore))
         {
             Grabbable grabbable = hit.collider.GetComponentInParent<Grabbable>();
 
             if (grabbable != null)
             {
                 heldObject = grabbable;
-
-                heldObject.PickUp();
+                heldObject.PickUp(handPosition);
             }
         }
     }
-    void DropObject()
+
+    private void DropObject()
     {
-        if(heldObject.CanDrop())
+        if (playerRaycast != null && playerRaycast.CurrentSlot != null && !playerRaycast.CurrentSlot.isOccupied)
+        {
+            BlockSlot targetSlot = playerRaycast.CurrentSlot;
+
+            heldObject.SnapToSlot(targetSlot);
+            targetSlot.Invisible();
+            heldObject = null;
+        }
+        else if (heldObject.CanDrop())
         {
             heldObject.Drop();
             heldObject = null;
         }
         else
         {
-            Debug.Log("Cannot drop object here!");
-        }
-    }
-
-    void LateUpdate()
-    {
-        if (heldObject != null)
-        {
-            heldObject.transform.position = Vector3.Lerp(heldObject.transform.position, handPosition.position, Time.deltaTime * 10f );
-
-            heldObject.transform.rotation = Quaternion.Slerp( heldObject.transform.rotation, handPosition.rotation, Time.deltaTime * 10f);
+            Debug.Log("Cannot Drop Object Here!");
         }
     }
 }
