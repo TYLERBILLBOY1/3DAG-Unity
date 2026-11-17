@@ -3,6 +3,9 @@ using UnityEngine.InputSystem;
 
 public class Grabbable : MonoBehaviour
 {
+    [Header("Block Type")]
+    public BlockSlot.slotStates blockState = BlockSlot.slotStates.None;
+
     public Rigidbody rb;
     public Collider[] colliders;
 
@@ -92,6 +95,7 @@ public class Grabbable : MonoBehaviour
 
         currentSlot = targetSlot;
         currentSlot.isOccupied = true;
+        currentSlot.slotCurrentState = blockState;
 
         rb.isKinematic = true;
         rb.useGravity = false;

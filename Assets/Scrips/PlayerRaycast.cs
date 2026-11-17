@@ -31,8 +31,9 @@ public class PlayerRaycast : MonoBehaviour
 
         if (playerPickUp != null && playerPickUp.isHoldingObject)
         {
-            RaycastHit hit;
-            if (Physics.Raycast(transform.position, transform.forward, out hit, rayDistance, hitLayers, QueryTriggerInteraction.Collide))
+            RaycastHit[] hits = Physics.RaycastAll(transform.position, transform.forward, rayDistance, hitLayers, QueryTriggerInteraction.Collide);
+
+            foreach (RaycastHit hit in hits)
             {
                 BlockSlot slot = hit.collider.GetComponentInParent<BlockSlot>();
 
