@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: b082f7f985e6e0045927eac9b9e4f1d0
+TextScriptImporter:
+  externalObjects: {}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 327110
+  packageName: Veridian Imposters
+  packageVersion: 1.0
+  assetPath: Assets/VeridianSystems/VeridianImposters/Documentation/VersionInfo.txt
+  uploadId: 910766

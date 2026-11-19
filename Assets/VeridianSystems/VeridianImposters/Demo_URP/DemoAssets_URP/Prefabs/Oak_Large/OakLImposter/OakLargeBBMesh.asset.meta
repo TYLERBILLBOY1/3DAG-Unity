@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 65cd0fa8587084849b8d53bda9f82ba7
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 4300000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 327110
+  packageName: Veridian Imposters
+  packageVersion: 1.0
+  assetPath: Assets/VeridianSystems/VeridianImposters/Demo_URP/DemoAssets_URP/Prefabs/Oak_Large/OakLImposter/OakLargeBBMesh.asset
+  uploadId: 910766

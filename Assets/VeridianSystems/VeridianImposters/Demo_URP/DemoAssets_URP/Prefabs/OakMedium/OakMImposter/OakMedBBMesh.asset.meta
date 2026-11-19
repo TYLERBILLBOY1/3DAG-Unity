@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: c8c0bbfc0edb7ad4186445577b31ed1c
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 4300000
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 327110
+  packageName: Veridian Imposters
+  packageVersion: 1.0
+  assetPath: Assets/VeridianSystems/VeridianImposters/Demo_URP/DemoAssets_URP/Prefabs/OakMedium/OakMImposter/OakMedBBMesh.asset
+  uploadId: 910766

@@ -1,0 +1,19 @@
+Lighting & Normal Map Improvements
+
+Fixed: Completely replaced the normal capture shader to use View-Space normals. This eliminates the directional lighting "bias," ensuring light hits your billboards correctly from any angle in the scene.
+
+Improved: The normal capture shader is now a single, universal file that works seamlessly across Built-in, URP, and HDRP pipelines.
+
+Custom Shader Compatibility
+
+Added: "Fallback Albedo Material" setting. If your complex custom shader refuses to render during capture, you can now assign a temporary standard material that the tool will automatically swap in and out just for the snapshot.
+
+Added: "Force Camera Depth" and "Force Camera Color" toggles. This fixes the issue where advanced foliage shaders render completely black because they require scene depth data to function.
+
+Quality of Life
+
+Updated: Replaced deprecated Unity API calls to remove console warnings and ensure full compatibility with Unity 6.
+
+Moved: The tool is now organized under Tools/Veridian/VeridianImposters in the top menu.
+
+Added: A clean promotional footer in the Editor window.
