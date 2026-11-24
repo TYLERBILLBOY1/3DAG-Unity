@@ -11,7 +11,8 @@ public class BlockSlot : MonoBehaviour
         None,
         EventTick,
         DoOnce,
-        Add1
+        Add1,
+        InteractDoor
     }
     public slotStates slotWantedState;
     public slotStates slotCurrentState;
@@ -39,6 +40,22 @@ public class BlockSlot : MonoBehaviour
         {
             isCorrect = false;
         }
+    }
+
+    // a block got put in the slot
+    public void SetBlock(slotStates block)
+    {
+        isOccupied = true;
+        slotCurrentState = block;
+        Debug.Log(gameObject.name + " has " + slotCurrentState);
+    }
+
+    // the block got taken out
+    public void ClearBlock()
+    {
+        isOccupied = false;
+        slotCurrentState = slotStates.None;
+        Debug.Log(gameObject.name + " is empty");
     }
 
     public void Visibile()
