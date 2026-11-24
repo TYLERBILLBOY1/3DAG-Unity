@@ -42,6 +42,7 @@ public class BlockSlot : MonoBehaviour
         }
     }
 
+    // a block got put in the slot
     public void SetBlock(slotStates block)
     {
         isOccupied = true;
@@ -49,6 +50,7 @@ public class BlockSlot : MonoBehaviour
         Debug.Log(gameObject.name + " has " + slotCurrentState);
     }
 
+    // the block got taken out
     public void ClearBlock()
     {
         isOccupied = false;

@@ -21,6 +21,7 @@ public class Robot : MonoBehaviour
 
     private void Start()
     {
+        // get the materials and make sure emission is on
         if (lightMesh != null)
         {
             lightMaterial = lightMesh.material;
@@ -38,6 +39,7 @@ public class Robot : MonoBehaviour
 
     private void Update()
     {
+        // did the block in the slot change?
         if (slot.slotCurrentState != lastBlock)
         {
             lastBlock = slot.slotCurrentState;
@@ -57,6 +59,7 @@ public class Robot : MonoBehaviour
             }
         }
 
+        // do once turns off after the timer runs out
         if (lastBlock == BlockSlot.slotStates.DoOnce && timer > 0f)
         {
             timer = timer - Time.deltaTime;
@@ -74,6 +77,7 @@ public class Robot : MonoBehaviour
             lightMaterial.SetColor("_EmissionColor", glowColor * glowStrength);
         }
 
+        // alive face, bright
         if (faceMaterial != null)
         {
             faceMaterial.SetTexture("_EmissionMap", aliveFace);
@@ -93,6 +97,7 @@ public class Robot : MonoBehaviour
             lightMaterial.SetColor("_EmissionColor", Color.black);
         }
 
+        // dead face, dim
         if (faceMaterial != null)
         {
             faceMaterial.SetTexture("_EmissionMap", deadFace);

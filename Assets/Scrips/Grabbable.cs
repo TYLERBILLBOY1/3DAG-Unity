@@ -59,6 +59,7 @@ public class Grabbable : MonoBehaviour
 
     public void PickUp(Transform targetHoldPoint)
     {
+        // if the block was in a slot, empty the slot
         if (currentSlot != null)
         {
             currentSlot.ClearBlock();
@@ -93,6 +94,7 @@ public class Grabbable : MonoBehaviour
         holdPoint = null;
         isHolding = false;
 
+        // tell the slot what block it has now
         currentSlot = targetSlot;
         currentSlot.SetBlock(blockState);
 
