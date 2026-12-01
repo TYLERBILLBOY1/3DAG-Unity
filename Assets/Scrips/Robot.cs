@@ -6,6 +6,7 @@ public class Robot : MonoBehaviour
     public MeshRenderer lightMesh;
     public MeshRenderer faceScreen;
     public RobotTalk robotTalk;
+
     public Texture deadFace;
     public Texture aliveFace;
     public Color glowColor = Color.green;
@@ -16,11 +17,15 @@ public class Robot : MonoBehaviour
 
     private Material lightMaterial;
     private Material faceMaterial;
+    private PowerSounds sounds;
     private BlockSlot.slotStates lastBlock;
     private float timer = 0f;
+    private bool powered = false;
 
     private void Start()
     {
+        sounds = GetComponent<PowerSounds>();
+
         if (lightMesh != null)
         {
             lightMaterial = lightMesh.material;
@@ -38,6 +43,9 @@ public class Robot : MonoBehaviour
 
     private void Update()
     {
+        if (slot == null)
+            return;
+
         if (slot.slotCurrentState != lastBlock)
         {
             lastBlock = slot.slotCurrentState;
@@ -57,9 +65,10 @@ public class Robot : MonoBehaviour
             }
         }
 
-        if (lastBlock == BlockSlot.slotStates.DoOnce && timer > 0f)
+        if (lastBlock == BlockSlot.slotStates.DoOnce && powered)
         {
-            timer = timer - Time.deltaTime;
+            timer -= Time.deltaTime;
+
             if (timer <= 0f)
             {
                 RobotOff();
@@ -69,6 +78,13 @@ public class Robot : MonoBehaviour
 
     private void RobotOn()
     {
+        if (!powered && sounds != null)
+        {
+            sounds.PlayOn();
+        }
+
+        powered = true;
+
         if (lightMaterial != null)
         {
             lightMaterial.SetColor("_EmissionColor", glowColor * glowStrength);
@@ -88,6 +104,13 @@ public class Robot : MonoBehaviour
 
     private void RobotOff()
     {
+        if (powered && sounds != null)
+        {
+            sounds.PlayOff();
+        }
+
+        powered = false;
+
         if (lightMaterial != null)
         {
             lightMaterial.SetColor("_EmissionColor", Color.black);
