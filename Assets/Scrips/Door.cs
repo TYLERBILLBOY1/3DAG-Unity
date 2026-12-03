@@ -5,6 +5,7 @@ public class Door : MonoBehaviour
     public BlockSlot slot1;
     public BlockSlot slot2;
     public Transform door;
+
     public float openHeight = 3f;
     public float tickHeight = 0.5f;
     public float speed = 2f;
@@ -12,17 +13,19 @@ public class Door : MonoBehaviour
     private Vector3 closedPosition;
     private bool doorOpen = false;
     private bool didOnce = false;
+    private PowerSounds sounds;
 
     private void Start()
     {
-        // remember where the door sits closed
         closedPosition = door.position;
+        slot2.SetTriggerSlot(slot1);
     }
 
     private void Update()
     {
         // how far up does the door go? event tick only opens it a little
         float height = openHeight;
+
         if (slot1.slotCurrentState == BlockSlot.slotStates.EventTick)
         {
             height = tickHeight;
@@ -30,7 +33,8 @@ public class Door : MonoBehaviour
 
         // where is the door trying to go right now?
         Vector3 target = closedPosition;
-        if (doorOpen == true)
+
+        if (doorOpen)
         {
             target = closedPosition + new Vector3(0f, height, 0f);
         }
@@ -44,7 +48,7 @@ public class Door : MonoBehaviour
         // do once flips the door one time
         else if (slot1.slotCurrentState == BlockSlot.slotStates.DoOnce)
         {
-            if (didOnce == false)
+            if (!didOnce)
             {
                 FlipDoor();
                 didOnce = true;
@@ -53,6 +57,8 @@ public class Door : MonoBehaviour
         // event tick flips the door every time it finishes moving
         else if (slot1.slotCurrentState == BlockSlot.slotStates.EventTick)
         {
+            didOnce = false;
+
             if (door.position == target)
             {
                 FlipDoor();
@@ -65,19 +71,16 @@ public class Door : MonoBehaviour
             didOnce = false;
         }
 
-        // move the door toward where it should be
         door.position = Vector3.MoveTowards(door.position, target, speed * Time.deltaTime);
     }
 
     private void FlipDoor()
     {
-        if (doorOpen == true)
+        doorOpen = !doorOpen;
+
+        if (sounds != null)
         {
-            doorOpen = false;
-        }
-        else
-        {
-            doorOpen = true;
+            sounds.PlayOn();
         }
     }
 }

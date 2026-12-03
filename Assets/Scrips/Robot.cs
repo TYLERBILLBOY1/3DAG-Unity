@@ -6,6 +6,7 @@ public class Robot : MonoBehaviour
     public MeshRenderer lightMesh;
     public MeshRenderer faceScreen;
     public RobotTalk robotTalk;
+
     public Texture deadFace;
     public Texture aliveFace;
     public Color glowColor = Color.green;
@@ -16,11 +17,15 @@ public class Robot : MonoBehaviour
 
     private Material lightMaterial;
     private Material faceMaterial;
+    private PowerSounds sounds;
     private BlockSlot.slotStates lastBlock;
     private float timer = 0f;
+    private bool powered = false;
 
     private void Start()
     {
+        sounds = GetComponent<PowerSounds>();
+
         // get the materials and make sure emission is on
         if (lightMesh != null)
         {
@@ -39,6 +44,9 @@ public class Robot : MonoBehaviour
 
     private void Update()
     {
+        if (slot == null)
+            return;
+
         // did the block in the slot change?
         if (slot.slotCurrentState != lastBlock)
         {
@@ -60,9 +68,10 @@ public class Robot : MonoBehaviour
         }
 
         // do once turns off after the timer runs out
-        if (lastBlock == BlockSlot.slotStates.DoOnce && timer > 0f)
+        if (lastBlock == BlockSlot.slotStates.DoOnce && powered && timer > 0f)
         {
-            timer = timer - Time.deltaTime;
+            timer -= Time.deltaTime;
+
             if (timer <= 0f)
             {
                 RobotOff();
@@ -72,6 +81,13 @@ public class Robot : MonoBehaviour
 
     private void RobotOn()
     {
+        if (!powered && sounds != null)
+        {
+            sounds.PlayOn();
+        }
+
+        powered = true;
+
         if (lightMaterial != null)
         {
             lightMaterial.SetColor("_EmissionColor", glowColor * glowStrength);
@@ -92,6 +108,13 @@ public class Robot : MonoBehaviour
 
     private void RobotOff()
     {
+        if (powered && sounds != null)
+        {
+            sounds.PlayOff();
+        }
+
+        powered = false;
+
         if (lightMaterial != null)
         {
             lightMaterial.SetColor("_EmissionColor", Color.black);
