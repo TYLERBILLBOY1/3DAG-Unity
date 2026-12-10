@@ -52,6 +52,16 @@ public class PlayerPickUp : MonoBehaviour
         }
     }
 
+    public void MoveHeldObject(Vector3 offset)
+    {
+        if (heldObject == null)
+            return;
+
+        heldObject.rb.position += offset;
+        heldObject.rb.linearVelocity = Vector3.zero;
+        heldObject.rb.angularVelocity = Vector3.zero;
+    }
+
     private void TryPickUp()
     {
         RaycastHit hit;

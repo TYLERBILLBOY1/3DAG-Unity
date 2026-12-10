@@ -181,7 +181,14 @@ public class PowerPanel : MonoBehaviour
 
             Debug.Log("Power panel sent the signal.", this);
             onSignalSent.Invoke();
+            StartCoroutine(FinishGame());
         }
+    }
+
+    private IEnumerator FinishGame()
+    {
+        yield return new WaitForSeconds(2f);
+        UnityEngine.SceneManagement.SceneManager.LoadScene("GameOver");
     }
 
     private void AddOneCharge()
